@@ -164,6 +164,42 @@ ul.task-list input[type="checkbox"] {
   text-align: center;
 }
 
+// Gallery page (/gallery/): a grid of same-shape thumbnails, photos listed in _data/gallery.yml
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1rem;
+
+  .gallery-item {
+    display: block;
+    color: var(--global-text-color);
+    text-decoration: none;
+
+    figure {
+      margin: 0;
+    }
+
+    img {
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      object-fit: cover;
+      transition: opacity 0.2s ease;
+    }
+
+    &:hover img,
+    &:focus img {
+      opacity: 0.85;
+    }
+
+    .caption {
+      margin-top: 0.5rem;
+      margin-bottom: 0;
+    }
+  }
+}
+
 // Card
 
 .card {

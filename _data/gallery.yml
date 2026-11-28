@@ -1,0 +1,15 @@
+# Photos on the Gallery page (/gallery/), shown in this order.
+#
+# To add one: put the image in assets/img/gallery/ (downsize to ~2400px on the
+# long side first), then add an entry below.
+#   file:    path to the image
+#   caption: shown under the photo and in the full-size view
+#   alt:     a short description for screen readers
+
+- file: assets/img/join_photo.jpg
+  caption: Lab and friends, November 2026
+  alt: Members of the lab and friends together in a living room
+
+- file: assets/img/lab_photo.jpg
+  caption: Lab and friends, December 2025
+  alt: Members of the lab together at a lab gathering
