@@ -1,7 +1,6 @@
-# Postdoctoral fellowships on the lab hub (/lab/), shown in this order (by next
+# Postdoctoral fellowships on /lab/fellowships/, shown in this order (by next
 # deadline; rolling and unannounced ones last). Postdoc fellowships that can be
-# held in the UK. Independent fellowships are fine, transition-to-faculty awards
-# are not. Edited by hand in this repo only.
+# held in the UK and last at most 3 years. Edited by hand in this repo only.
 #
 #   name:          the fellowship, linked to `link`
 #   funder:        who funds it

@@ -1,14 +1,20 @@
-# Conferences on the lab hub (/lab/), shown in this order (by meeting date).
+# Conferences on /lab/conferences/ ("Conference deadlines and templates"), shown
+# in this order (by meeting date).
 # Edited by hand in this repo only.
 #
 #   name:          the conference, linked to `link`
 #   dates:         when it runs, as it should read
 #   location:      city and country
-#   deadline:      the main submission deadline, as it should read
+#   deadline:      the main submission deadline, as it should read. If it isn't
+#                  announced yet, give last year's date with "around" and say so,
+#                  e.g. "Abstracts: around 4 May (last year's deadline)"
 #   deadline_date: the same deadline as YYYY-MM-DD, if there is one; once it has
 #                  passed, the row is greyed out
 #   link:          the official page
 #   notes:         optional, one line
+#   templates:     optional list of {name, link}: this year's template (or last
+#                  year's, saying so, until it is out); lab templates live in
+#                  github.com/PalmigianoLab/lab-templates
 #
 # Checked against the official sites on 19 December 2026.
 
@@ -19,6 +25,19 @@
   deadline_date: 2026-10-18
   link: https://www.cosyne.org/
   notes: Presenters must register by 31 January 2027
+  templates:
+    - name: Lab abstract template
+      link: https://github.com/PalmigianoLab/lab-templates/tree/main/cosyne-abstract
+
+- name: ICLR 2027
+  dates: 26–30 April 2027 (workshops 29–30 April)
+  location: San Francisco, USA
+  deadline: "Papers: 25 September 2026"
+  deadline_date: 2026-09-25
+  link: https://iclr.cc/Conferences/2027
+  templates:
+    - name: ICLR 2027 LaTeX template
+      link: https://media.iclr.cc/Conferences/ICLR2027/iclr-2027-style-files.zip
 
 - name: CCN 2027
   dates: 26–29 July 2027
@@ -27,15 +46,34 @@
   deadline_date: 2027-04-01
   link: https://www.ccneuro.org/
   notes: "Proceedings papers: abstract 1 February, full paper 4 February 2027"
+  templates:
+    - name: CCN template (2026 version; 2027 not out yet)
+      link: https://github.com/cogcompneuro/ccn-template
+
+- name: ICML 2027
+  dates: 31 July – 6 August 2027 (main conference 2–4 August)
+  location: Rio de Janeiro, Brazil
+  deadline: "Abstracts: 14 January 2027; full papers: 22 January 2027"
+  deadline_date: 2027-01-22
+  link: https://icml.cc/Conferences/2027
+  templates:
+    - name: ICML 2027 LaTeX template
+      link: https://media.icml.cc/Conferences/ICML2027/styles/icml2027.zip
 
 - name: Bernstein Conference 2027
   dates: 15–18 September 2027
   location: Lausanne, Switzerland
-  deadline: "Not yet announced (2026: talks 27 May, posters 1 July)"
+  deadline: "Talks: around 27 May; posters: around 1 July (last year's deadlines)"
   link: https://bernstein-network.de/en/bernstein-conference/bernstein-conference-2027/
+  templates:
+    - name: Lab poster template
+      link: https://github.com/PalmigianoLab/lab-templates/tree/main/bernstein-poster
 
 - name: NeurIPS 2027
   dates: Dates not yet announced
   location: Europe
-  deadline: "Not yet announced (2026: papers 6 May)"
+  deadline: "Abstracts: around 4 May; full papers: around 6 May (last year's deadlines)"
   link: https://neurips.cc/
+  templates:
+    - name: NeurIPS 2026 template (2027 not out yet)
+      link: https://media.neurips.cc/Conferences/NeurIPS2026/Formatting_Instructions_For_NeurIPS_2026.zip

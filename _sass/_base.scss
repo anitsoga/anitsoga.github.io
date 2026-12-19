@@ -164,7 +164,59 @@ ul.task-list input[type="checkbox"] {
   text-align: center;
 }
 
-// Gallery page (/gallery/): a grid of same-shape thumbnails, photos listed in _data/gallery.yml
+// Lab hub (/lab/) and its fellowships and conferences pages: link lists, and
+// tables whose rows grey out once their deadline has passed (template links
+// sit under the deadline on the conferences page)
+
+.hub-links {
+  margin-bottom: 2.5rem;
+}
+
+.hub-table {
+  width: 100%;
+  margin-bottom: 2.5rem;
+  border-collapse: collapse;
+
+  td {
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--global-divider-color);
+    vertical-align: baseline;
+  }
+
+  .hub-name {
+    font-weight: 500;
+    padding-right: 1.5rem;
+  }
+
+  .hub-deadline {
+    width: 14rem;
+    color: var(--global-text-color-light);
+
+    @media (max-width: 576px) {
+      width: 9rem;
+    }
+  }
+
+  .hub-sub {
+    display: block;
+    font-weight: 400;
+    font-size: 0.9rem;
+    color: var(--global-text-color-light);
+  }
+
+  .hub-template {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.9rem;
+  }
+
+  .hub-passed .hub-name,
+  .hub-passed .hub-deadline {
+    opacity: 0.55;
+  }
+}
+
+// Lab pictures page (/lab/pictures/): a grid of same-shape thumbnails, photos listed in _data/gallery.yml
 
 .gallery {
   display: grid;
