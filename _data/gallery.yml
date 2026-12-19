@@ -1,4 +1,4 @@
-# Photos on the Gallery page (/gallery/), shown in this order.
+# Photos on the Lab pictures page (/lab/pictures/, linked from /lab/), shown in this order.
 #
 # To add one: put the image in assets/img/gallery/ (downsize to ~2400px on the
 # long side first), then add an entry below.

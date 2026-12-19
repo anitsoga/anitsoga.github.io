@@ -1,0 +1,41 @@
+# Conferences on the lab hub (/lab/), shown in this order (by meeting date).
+# Edited by hand in this repo only.
+#
+#   name:          the conference, linked to `link`
+#   dates:         when it runs, as it should read
+#   location:      city and country
+#   deadline:      the main submission deadline, as it should read
+#   deadline_date: the same deadline as YYYY-MM-DD, if there is one; once it has
+#                  passed, the row is greyed out
+#   link:          the official page
+#   notes:         optional, one line
+#
+# Checked against the official sites on 19 December 2026.
+
+- name: COSYNE 2027
+  dates: 11–16 March 2027 (workshops 15–16 March)
+  location: Montréal, Canada
+  deadline: "Abstracts: 18 October 2026"
+  deadline_date: 2026-10-18
+  link: https://www.cosyne.org/
+  notes: Presenters must register by 31 January 2027
+
+- name: CCN 2027
+  dates: 26–29 July 2027
+  location: Edinburgh, UK
+  deadline: "Extended abstracts: 1 April 2027"
+  deadline_date: 2027-04-01
+  link: https://www.ccneuro.org/
+  notes: "Proceedings papers: abstract 1 February, full paper 4 February 2027"
+
+- name: Bernstein Conference 2027
+  dates: 15–18 September 2027
+  location: Lausanne, Switzerland
+  deadline: "Not yet announced (2026: talks 27 May, posters 1 July)"
+  link: https://bernstein-network.de/en/bernstein-conference/bernstein-conference-2027/
+
+- name: NeurIPS 2027
+  dates: Dates not yet announced
+  location: Europe
+  deadline: "Not yet announced (2026: papers 6 May)"
+  link: https://neurips.cc/

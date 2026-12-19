@@ -1,7 +1,7 @@
 ---
 layout: page
-permalink: /gallery/
-title: Gallery
+permalink: /lab/pictures/
+title: Lab pictures
 nav: false
 sitemap: false
 noindex: true

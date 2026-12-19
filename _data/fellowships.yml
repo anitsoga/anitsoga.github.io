@@ -1,0 +1,69 @@
+# Postdoctoral fellowships on the lab hub (/lab/), shown in this order (by next
+# deadline; rolling and unannounced ones last). Postdoc fellowships that can be
+# held in the UK. Independent fellowships are fine, transition-to-faculty awards
+# are not. Edited by hand in this repo only.
+#
+#   name:          the fellowship, linked to `link`
+#   funder:        who funds it
+#   duration:      how long it lasts
+#   deadline:      the next deadline, as it should read
+#   deadline_date: the same deadline as YYYY-MM-DD, if there is one; once it has
+#                  passed, the row is greyed out
+#   link:          the official page
+#   notes:         one line on eligibility
+#
+# Checked against the funders' pages on 19 December 2026.
+
+- name: EMBO Postdoctoral Fellowship
+  funder: EMBO (European Molecular Biology Organization)
+  duration: Up to 2 years
+  deadline: 22 January 2027 (rounds through the year)
+  deadline_date: 2027-01-22
+  link: https://www.embo.org/funding/fellowships-grants-and-career-support/postdoctoral-fellowships/
+  notes: Within 2 years of the PhD, with at least one first-author paper or preprint. You must move country (no UK PhD). Life sciences.
+
+- name: Leverhulme Early Career Fellowship
+  funder: Leverhulme Trust
+  duration: 3 years
+  deadline: 18 February 2027 (UCL's internal deadline is earlier)
+  deadline_date: 2027-02-18
+  link: https://www.leverhulme.ac.uk/early-career-fellowships
+  notes: PhD thesis submitted no more than 4 years before the deadline. Any discipline. The host university pays half the salary.
+
+- name: Royal Society Newton International Fellowship
+  funder: Royal Society
+  duration: 2 years
+  deadline: 10 March 2027 (opens 13 January)
+  deadline_date: 2027-03-10
+  link: https://royalsociety.org/grants/newton-international/
+  notes: For researchers based outside the UK, up to 5 years after the PhD. Not open to UK citizens.
+
+- name: HFSP Postdoctoral Fellowship (Long-Term or Cross-Disciplinary)
+  funder: Human Frontier Science Program
+  duration: 3 years
+  deadline: "Letter of intent: 11 May 2027"
+  deadline_date: 2027-05-11
+  link: https://www.hfsp.org/funding/hfsp-funding/postdoctoral-fellowships
+  notes: Within 3 years of the PhD, and you must move country. The Cross-Disciplinary track is for physics, maths, engineering or computer science PhDs moving into biology.
+
+- name: Marie Curie Postdoctoral Fellowship (MSCA, European)
+  funder: European Commission (Horizon Europe)
+  duration: Up to 2 years
+  deadline: 8 September 2027 (provisional; opens 7 April)
+  deadline_date: 2027-09-08
+  link: https://marie-sklodowska-curie-actions.ec.europa.eu/funding/msca-postdoctoral-fellowships-2027
+  notes: Any nationality, up to 8 years after the PhD. You must not have spent more than 12 of the last 36 months in the UK.
+
+- name: EPSRC Mathematical Sciences Postdoctoral Fellowship
+  funder: UKRI (EPSRC)
+  duration: Up to 3 years
+  deadline: Open, no closing date
+  link: https://www.ukri.org/opportunity/mathematical-sciences-postdoctoral-fellowship/
+  notes: Most of the research must be mathematical sciences; check the fit with EPSRC before applying. No nationality or mobility rule.
+
+- name: BBSRC Early Independence Fellowship
+  funder: UKRI (BBSRC)
+  duration: 3 years
+  deadline: "2027 round not yet announced (2026: outline 22 April)"
+  link: https://www.ukri.org/opportunity/early-independence-bbsrc-fellowships-outline/
+  notes: An independent fellowship in BBSRC's bioscience remit. Two stages, an outline and then an invited full application.
