@@ -34,7 +34,10 @@ noindex: true # and ask search engines not to index it
   <tbody>
     {% for m in upcoming %}
     <tr{% if forloop.first %} class="meeting-next"{% endif %}>
-      <td class="meeting-date">{{ m.display }}</td>
+      <td class="meeting-date">
+        {{ m.display }}
+        {% if m.time != "13:00" %}<span class="meeting-time">at {{ m.time }}</span>{% endif %}
+      </td>
       <td class="meeting-who">
         {% if m.link != "" %}<a href="{{ m.link }}">{{ m.who }}</a>{% else %}{{ m.who }}{% endif %}
         {% if m.topic != "" %}<span class="meeting-topic">{{ m.topic }}</span>{% endif %}
@@ -67,6 +70,11 @@ noindex: true # and ask search engines not to index it
   }
   .meeting-who {
     font-weight: 500;
+  }
+  .meeting-time {
+    display: block;
+    font-weight: 500;
+    font-size: 0.9rem;
   }
   .meeting-topic {
     display: block;
