@@ -30,7 +30,7 @@ import sys
 import urllib.request
 
 SHEET_ID = "1eFwE60c2c8yb65StrekVcHklJR5QyfKbMxsZOxgz4FI"
-GID = "44289246"
+GID = "1417679845"  # the "2027 Lab Meeting" tab (2026 was 44289246)
 CSV_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid={GID}"
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -95,6 +95,32 @@ def header_key(value):
     """Normalise a header cell: trim, lowercase, and flatten curly apostrophes."""
     return str(value or "").strip().lower().replace("\u2019", "'")
 
+
+# Headers are written freely ("Boilerplate title", "Presenter email", even a
+# misspelt "Datew of presentation"), so anything without an exact alias above is
+# matched by keyword. Order matters: "Presenter email" is the email column, not
+# the presenter, and "Reminder email date" is neither an email nor the date.
+HEADER_KEYWORDS = [
+    ("reminder", "reminder"),
+    ("email", "email"), ("e-mail", "email"),
+    ("title", "topic"), ("topic", "topic"),
+    ("link", "link"), ("url", "link"),
+    ("note", "notes"),
+    ("time", "time"), ("hora", "time"),
+    ("date", "date"),
+    ("presenter", "who"), ("speaker", "who"), ("name", "who"),
+]
+
+
+def header_role(value):
+    key = header_key(value)
+    if key in HEADER_ALIASES:
+        return HEADER_ALIASES[key]
+    for word, role in HEADER_KEYWORDS:
+        if word in key:
+            return role
+    return None
+
 TIME_RE = re.compile(r"^\d{1,2}[:.]\d{2}(\s*[ap]\.?m\.?)?$|^\d{1,2}\s*[ap]\.?m\.?$", re.I)
 
 
@@ -104,7 +130,7 @@ def detect_columns(rows):
     for row in rows:
         found = {}
         for index, value in enumerate(row):
-            key = HEADER_ALIASES.get(header_key(value))
+            key = header_role(value)
             if key and key not in found:
                 found[key] = index
         if "who" in found:

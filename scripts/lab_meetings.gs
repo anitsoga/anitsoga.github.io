@@ -44,7 +44,7 @@
  */
 
 const SHEET_ID = "1eFwE60c2c8yb65StrekVcHklJR5QyfKbMxsZOxgz4FI";
-const SHEET_GID = 44289246;
+const SHEET_GID = 1417679845; // the "2027 Lab Meeting" tab (2026 was 44289246)
 const CALENDAR_ID =
   "f5c9488f769b31385a47399999bf7a34584471674f33bc82386c4742411be9dd@group.calendar.google.com";
 
@@ -53,14 +53,15 @@ const DURATION_MINUTES = 60;
 const LOCATION = "Gatsby seminar room";
 const SCHEDULE_URL = "https://palmigianolab.com/meetings/";
 
-// Used only when a row has no explicit date in the "Reminder email date" column.
-const REMINDER_DAYS = 10;
+// Each presenter is emailed twice: this many days before the talk.
+const REMINDER_OFFSETS = [14, 7];
 
 // Signs the reminders, and shown as the sender's name in the recipient's inbox.
 const SENDER_NAME = "PalmiBot";
 const MEETING_NAME = "Agos' lab meeting";
 const SHEET_URL =
-  "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/edit?gid=" + SHEET_GID;
+  "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/edit?gid=" + SHEET_GID +
+  "#gid=" + SHEET_GID;
 
 // Stamped on every event this script creates, so it only ever touches its own
 // entries and leaves deadlines, socials and anything hand-added alone.
@@ -85,6 +86,31 @@ const HEADER_ALIASES = {
 /** Trim, lowercase and flatten curly apostrophes, so "Presenter's Name" matches. */
 function headerKey(value) {
   return String(value || "").trim().toLowerCase().replace(/\u2019/g, "'");
+}
+
+// Headers are written freely ("Boilerplate title", "Presenter email", even a
+// misspelt "Datew of presentation"), so anything without an exact alias above is
+// matched by keyword. Order matters: "Presenter email" is the email column, not
+// the presenter, and "Reminder email date" is neither an email nor the date.
+// Mirrors HEADER_KEYWORDS in scripts/lab_meetings.py.
+const HEADER_KEYWORDS = [
+  ["reminder", "reminder"],
+  ["email", "email"], ["e-mail", "email"],
+  ["title", "topic"], ["topic", "topic"],
+  ["link", "link"], ["url", "link"],
+  ["note", "notes"],
+  ["time", "time"], ["hora", "time"],
+  ["date", "date"],
+  ["presenter", "who"], ["speaker", "who"], ["name", "who"],
+];
+
+function headerRole(value) {
+  const key = headerKey(value);
+  if (HEADER_ALIASES.hasOwnProperty(key)) return HEADER_ALIASES[key];
+  for (let i = 0; i < HEADER_KEYWORDS.length; i++) {
+    if (key.indexOf(HEADER_KEYWORDS[i][0]) !== -1) return HEADER_KEYWORDS[i][1];
+  }
+  return null;
 }
 
 // --- reading the sheet --------------------------------------------------
@@ -125,7 +151,7 @@ function detectColumns(rows) {
   for (let r = 0; r < rows.length && !columns; r++) {
     const found = {};
     rows[r].forEach(function (value, index) {
-      const key = HEADER_ALIASES[headerKey(value)];
+      const key = headerRole(value);
       if (key && !(key in found)) found[key] = index;
     });
     if ("who" in found) columns = found;
@@ -181,10 +207,6 @@ function parseSchedule(rows) {
       topic: get(row, "topic"),
       notes: get(row, "notes"),
       email: get(row, "email"),
-      // Column E holds an explicit reminder date; fall back to REMINDER_DAYS before.
-      reminder: "reminder" in columns
-        ? toDate(row[columns.reminder]) || addDays(date, -REMINDER_DAYS)
-        : addDays(date, -REMINDER_DAYS),
       cancelled: cancelled,
       reason: reason,
     });
@@ -317,8 +339,12 @@ function recipientsFor(value) {
     .filter(function (part) { return /^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$/.test(part); });
 }
 
-function reminderSubject(entry) {
-  return "You are presenting on " + longDate(entry.date);
+/** The first email (two weeks out) and the second (one week out) differ only here. */
+function reminderSubject(entry, offset) {
+  const when = longDate(entry.date);
+  return offset === REMINDER_OFFSETS[0]
+    ? "You are presenting on " + when
+    : "Reminder: you are presenting on " + when;
 }
 
 function timeOf(entry) {
@@ -330,41 +356,60 @@ function escapeHtml(value) {
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-/** The greeting and first sentence, shared by the plain-text and HTML versions. */
-function reminderOpening(entry) {
-  const when = longDate(entry.date) + " at " + timeOf(entry);
-  // A group slot puts the session description in the name column, not a person.
-  if (recipientsFor(entry.email).length > 1) {
-    return "Hi all,\n\nYou are scheduled to present in " + MEETING_NAME + " on " +
-      when + ": " + entry.who + ".";
-  }
-  return "Hi " + entry.who + ",\n\nYou are scheduled to present in " + MEETING_NAME +
-    " on " + when + ". " +
-    (entry.topic
-      ? "The current title of your talk is " + entry.topic + "."
-      : "The spreadsheet does not have a title for your talk yet — please add one.");
-}
+const SHEET_LINK = { label: "Schedule sheet", url: SHEET_URL };
+const MEETINGS_LINK = { label: "palmigianolab.com/meetings", url: SCHEDULE_URL };
 
-const REMINDER_TAIL =
-  " If you can no longer make this date please find someone that is willing to " +
-  "swap with you and modify the ";
+/**
+ * The email as paragraphs, each a list of pieces: plain strings, or links
+ * ({label, url}). Both the plain-text and the HTML versions are built from this,
+ * so they cannot say different things.
+ */
+function reminderParagraphs(entry) {
+  const when = longDate(entry.date) + " at " + timeOf(entry);
+  const group = recipientsFor(entry.email).length > 1;
+  const paragraphs = [];
+
+  // A group slot puts the session description in the name column, not a person.
+  paragraphs.push([group ? "Hi all," : "Hi " + entry.who + ","]);
+
+  const first = [group
+    ? "You are scheduled to present in " + MEETING_NAME + " on " + when + ": " + entry.who + ". "
+    : "You are scheduled to present in " + MEETING_NAME + " on " + when + ". "];
+  if (entry.topic) {
+    first.push("The current title of your talk is " + entry.topic + ". " +
+      "If this is still the placeholder title, please change it to the actual title " +
+      "of your talk in the ", SHEET_LINK, ".");
+  } else {
+    first.push("The ", SHEET_LINK, " does not have a title for your talk yet \u2014 please add one.");
+  }
+  paragraphs.push(first);
+
+  paragraphs.push([
+    "If you can no longer make this date, please find someone that is willing to " +
+    "swap with you and modify the ", SHEET_LINK, " yourself.",
+  ]);
+  paragraphs.push(["You can see the full schedule at ", MEETINGS_LINK, "."]);
+  paragraphs.push(["Cheers!"]);
+  paragraphs.push([SENDER_NAME]);
+  return paragraphs;
+}
 
 function reminderBody(entry) {
-  return (
-    reminderOpening(entry) + REMINDER_TAIL + "Schedule sheet (" + SHEET_URL + ").\n\n" +
-    "Cheers!\n\n" + SENDER_NAME
-  );
+  return reminderParagraphs(entry).map(function (pieces) {
+    return pieces.map(function (piece) {
+      return typeof piece === "string" ? piece : piece.label + " (" + piece.url + ")";
+    }).join("");
+  }).join("\n\n");
 }
 
-/** Same words, with "Schedule sheet" as a link. */
 function reminderHtml(entry) {
-  const paragraphs = escapeHtml(reminderOpening(entry)).split("\n\n");
-  const link = '<a href="' + SHEET_URL + '">Schedule sheet</a>';
-  return (
-    "<p>" + paragraphs[0] + "</p>" +
-    "<p>" + paragraphs.slice(1).join(" ") + escapeHtml(REMINDER_TAIL) + link + ".</p>" +
-    "<p>Cheers!</p><p>" + SENDER_NAME + "</p>"
-  );
+  return reminderParagraphs(entry).map(function (pieces) {
+    return "<p>" + pieces.map(function (piece) {
+      return typeof piece === "string"
+        ? escapeHtml(piece)
+        : '<a href="' + piece.url + '">' + escapeHtml(piece.label) + "</a>";
+    }).join("") + "</p>";
+  }).join("");
 }
 
 /** Meetings still to come that have a usable address. */
@@ -375,26 +420,53 @@ function reminderCandidates() {
   });
 }
 
-function reminderKey(entry) {
-  return "reminded:" + Utilities.formatDate(entry.date, Session.getScriptTimeZone(), "yyyy-MM-dd");
+/** The date a given reminder goes out: `offset` days before the talk. */
+function reminderDate(entry, offset) {
+  return addDays(entry.date, -offset);
+}
+
+/**
+ * The reminder due today, or null. If a talk enters the sheet late (a swap a
+ * few days before), only the most recent due reminder is sent, not both at once.
+ */
+function dueOffset(entry, today) {
+  const due = REMINDER_OFFSETS.filter(function (offset) {
+    return reminderDate(entry, offset) <= today;
+  });
+  return due.length ? Math.min.apply(null, due) : null;
+}
+
+/**
+ * Keyed by talk date, reminder and address, so a presenter who swaps into a
+ * slot is still reminded even when the person they replaced already was.
+ */
+function reminderKey(entry, offset) {
+  return "reminded:" +
+    Utilities.formatDate(entry.date, Session.getScriptTimeZone(), "yyyy-MM-dd") + ":" +
+    offset + ":" + recipientsFor(entry.email).join(",").toLowerCase();
 }
 
 /**
  * DRY RUN — sends nothing. Lists every upcoming presenter, the address the
- * reminder would go to, when it would be sent, and whether it already has been.
+ * reminders go to, the two dates they are sent, and which have gone already.
  * Run this after editing the sheet to check each name lines up with its address.
  */
 function previewPresenterReminders() {
   const today = startOfToday();
+  const zone = Session.getScriptTimeZone();
   const sent = PropertiesService.getScriptProperties();
   const lines = reminderCandidates().map(function (entry) {
-    const due = entry.reminder <= today;
-    const already = sent.getProperty(reminderKey(entry)) !== null;
-    return "  " + Utilities.formatDate(entry.date, Session.getScriptTimeZone(), "yyyy-MM-dd") +
+    const due = dueOffset(entry, today);
+    const status = REMINDER_OFFSETS.map(function (offset) {
+      const mark = sent.getProperty(reminderKey(entry, offset)) !== null
+        ? " sent"
+        : offset === due ? " DUE — would send now" : "";
+      return Utilities.formatDate(reminderDate(entry, offset), zone, "yyyy-MM-dd") + mark;
+    });
+    return "  " + Utilities.formatDate(entry.date, zone, "yyyy-MM-dd") +
       "  " + (entry.who + "                    ").slice(0, 20) +
       "  -> " + recipientsFor(entry.email).join(", ") +
-      "   reminder " + Utilities.formatDate(entry.reminder, Session.getScriptTimeZone(), "yyyy-MM-dd") +
-      (already ? "   [already sent]" : due ? "   [DUE — would send now]" : "");
+      "   reminders " + status.join(", ");
   });
   const message =
     "DRY RUN, nothing sent. " + lines.length + " upcoming presenters with an address:\n" +
@@ -405,29 +477,36 @@ function previewPresenterReminders() {
 }
 
 /**
- * Emails whoever is due a reminder, once each. Sends from the account running
- * the script — no password anywhere; Gmail is reached through the same
- * authorisation you granted, not a stored credential.
+ * Emails whoever is due a reminder. Sends from the account running the script —
+ * no password anywhere; Gmail is reached through the same authorisation you
+ * granted, not a stored credential.
  *
- * A reminder goes out when its date in column E has arrived (or, with that cell
- * empty, REMINDER_DAYS before the talk) and the talk has not yet happened. The
- * "already sent" note lives in script properties, so a missed night is caught up
- * the next morning rather than skipped, and nobody is emailed twice.
+ * Each presenter gets two emails, REMINDER_OFFSETS days before the talk (14 and
+ * 7). The "already sent" notes live in script properties, so a missed morning is
+ * caught up the next day rather than skipped, and nobody gets the same reminder
+ * twice. Sending one reminder also marks any earlier one as done, so a late
+ * catch-up never sends the two-week email after the one-week one.
  */
 function sendPresenterReminders() {
   const today = startOfToday();
+  const zone = Session.getScriptTimeZone();
   const sent = PropertiesService.getScriptProperties();
   const done = [];
 
   reminderCandidates().forEach(function (entry) {
-    if (entry.reminder > today) return;           // not due yet
-    const key = reminderKey(entry);
-    if (sent.getProperty(key) !== null) return;   // already reminded
+    const offset = dueOffset(entry, today);
+    if (offset === null) return;                              // not due yet
+    if (sent.getProperty(reminderKey(entry, offset)) !== null) return;  // already sent
 
-    MailApp.sendEmail(recipientsFor(entry.email).join(","), reminderSubject(entry),
+    MailApp.sendEmail(recipientsFor(entry.email).join(","), reminderSubject(entry, offset),
       reminderBody(entry), { htmlBody: reminderHtml(entry), name: SENDER_NAME });
-    sent.setProperty(key, Utilities.formatDate(today, Session.getScriptTimeZone(), "yyyy-MM-dd"));
-    done.push(entry.who + " <" + entry.email + "> for " + longDate(entry.date));
+    REMINDER_OFFSETS.forEach(function (each) {
+      if (each >= offset) {
+        sent.setProperty(reminderKey(entry, each), Utilities.formatDate(today, zone, "yyyy-MM-dd"));
+      }
+    });
+    done.push(entry.who + " <" + entry.email + "> for " + longDate(entry.date) +
+      " (" + offset + "-day reminder)");
   });
 
   const message = done.length
@@ -438,10 +517,9 @@ function sendPresenterReminders() {
 }
 
 /**
- * Sends one sample reminder to yourself, built from the next upcoming presenter.
- * Changes nothing: the sheet is untouched, no sent-mark is recorded, and the
- * real recipients are not contacted. Use this to see the wording rather than
- * faking a row in the spreadsheet.
+ * Sends both sample reminders (two-week and one-week) to yourself, built from
+ * the next upcoming presenter. Changes nothing: the sheet is untouched, no
+ * sent-mark is recorded, and the real recipients are not contacted.
  */
 function sendTestReminder() {
   const entry = reminderCandidates()[0];
@@ -450,17 +528,19 @@ function sendTestReminder() {
     return;
   }
   const me = Session.getEffectiveUser().getEmail();
-  const note =
-    "TEST COPY — this went only to you, and no sent-mark was recorded.\n" +
-    "The real one goes to " + recipientsFor(entry.email).join(", ") +
-    " on " + longDate(entry.reminder) + ".\n" +
-    "----------------------------------------\n\n";
-  MailApp.sendEmail(me, "[TEST] " + reminderSubject(entry), note + reminderBody(entry), {
-    htmlBody: "<p style=\"color:#888\">" + escapeHtml(note).replace(/\n/g, "<br>") + "</p>" +
-      reminderHtml(entry),
-    name: SENDER_NAME,
+  REMINDER_OFFSETS.forEach(function (offset) {
+    const note =
+      "TEST COPY — this went only to you, and no sent-mark was recorded.\n" +
+      "The real one goes to " + recipientsFor(entry.email).join(", ") +
+      " on " + longDate(reminderDate(entry, offset)) + ".\n" +
+      "----------------------------------------\n\n";
+    MailApp.sendEmail(me, "[TEST] " + reminderSubject(entry, offset), note + reminderBody(entry), {
+      htmlBody: "<p style=\"color:#888\">" + escapeHtml(note).replace(/\n/g, "<br>") + "</p>" +
+        reminderHtml(entry),
+      name: SENDER_NAME,
+    });
   });
-  console.log("Test reminder sent to " + me + ", for " + entry.who + "'s talk.");
+  console.log("Two test reminders sent to " + me + ", for " + entry.who + "'s talk.");
 }
 
 /**
