@@ -56,8 +56,6 @@ profile_sections:
 
       - title: MSc Students
         profiles:
-          - image: Ravi_pic.jpg
-            content: about_Ravi.md
           - image: Mikolaj_pic.jpg
             content: about_Mikolaj.md
 
@@ -116,6 +114,8 @@ profile_sections:
             date: "06/2025 – 09/2025"
           - name: "David O'Neill"
             date: "06/2025 – 09/2025"
+          - name: Ravi Thakrar
+            date: "06/2026 – 09/2026"
       - title: Gatsby Research Interns
         people:
           - name: Rebecca Phelan
