@@ -7,13 +7,17 @@
 % Put new entries at the TOP of this file, newest first.
 %
 % The /publications/ page groups by year on its own, so file order does not
-% matter there. But the "Selected Publications" list on the home page uses
+% matter there. But the "Latest Publications" list on the home page uses
 % --group_by none (see _includes/selected_papers.liquid), which switches off
 % that sorting and falls back to the order entries appear here. An entry added
 % at the bottom therefore shows up last on the home page regardless of its year.
 %
+% That list is chosen automatically: every entry from the current year and the
+% two before it whose LAST author is Palmigiano. Author order must match the
+% paper, or an entry is wrongly left out.
+%
 % Useful fields beyond the standard BibTeX ones:
-%   selected={true}      feature it on the home page
+%   selected={true}      no longer used: the home page list is automatic
 %   preview={name.gif}   thumbnail, file in assets/img/publication_preview/
 %   abbr={...}           short venue label shown beside the entry
 %   html={...}           link button, e.g. a publisher or conference page
@@ -232,7 +236,7 @@
 % TODO needs an abstract.
 @article{nguyen_theory_2025,
 	title = {Theory of interaction between untuned modulatory inputs and tuned sensory inputs},
-	author = {Nguyen, Tuan and Palmigiano, Agostina and Miller, Kenneth D.},
+	author = {Nguyen, Tuan and Miller, Kenneth D. and Palmigiano, Agostina},
 	journal = {bioRxiv},
 	year = {2025},
 	doi = {10.1101/2025.04.28.651100},

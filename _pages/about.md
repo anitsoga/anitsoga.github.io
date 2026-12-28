@@ -12,7 +12,7 @@ profile:
     <p>Gatsby Unit at the SWC, University College London</p>
 
 news: true # includes a list of news items
-selected_papers: true # includes a list of papers marked as "selected={true}"
+selected_papers: true # Latest Publications: last-author papers from the last 3 years (see _includes/selected_papers.liquid)
 social: true # includes social icons at the bottom of the page
 ---
 

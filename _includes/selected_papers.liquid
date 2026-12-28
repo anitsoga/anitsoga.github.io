@@ -1,3 +1,12 @@
+{% comment %}
+  Latest Publications on the home page: every entry in papers.bib from the
+  current year and the two before it whose LAST author is Palmigiano. The year
+  comes from the build date, and the daily scheduled deploy rolls it over in
+  January. jekyll-scholar fills in {{ latest_min_year }} itself; inside the
+  query, "," and "&&" both separate conditions, so the author pattern must not
+  contain a comma.
+{% endcomment %}
+{% assign latest_min_year = site.time | date: '%Y' | minus: 2 %}
 <div class="publications">
-  {% bibliography --group_by none --query @*[selected=true]* %}
+  {% bibliography --group_by none --query @*[year>={{ latest_min_year }} && author~=Palmigiano\W*(A\w*\W*)?$]* %}
 </div>
